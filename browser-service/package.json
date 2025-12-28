@@ -1,0 +1,29 @@
+{
+  "name": "ghost-browser-service",
+  "version": "1.0.0",
+  "description": "HTTP API service for browser-based AI automation (Copilot, Grok, Gemini)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.71.2",
+    "@google/generative-ai": "^0.24.1",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "openai": "^6.10.0",
+    "puppeteer": "^19.11.1"
+  },
+  "keywords": [
+    "ai",
+    "automation",
+    "puppeteer",
+    "copilot",
+    "grok",
+    "gemini"
+  ],
+  "author": "",
+  "license": "MIT"
+}

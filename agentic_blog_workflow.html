@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Blog Automation Workflow</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            padding: 40px;
+            min-height: 100vh;
+            overflow-x: auto;
+        }
+
+        .workflow-container {
+            position: relative;
+            min-width: 1800px;
+            min-height: 1100px;
+            padding: 40px;
+        }
+
+        .workflow-title {
+            color: #e0e0e0;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .workflow-subtitle {
+            color: #a0a0b0;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        /* Node Styles */
+        .node {
+            position: absolute;
+            background: rgba(40, 40, 60, 0.95);
+            border: 2px solid rgba(100, 100, 120, 0.5);
+            border-radius: 12px;
+            padding: 20px;
+            min-width: 180px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .node:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+            border-color: rgba(120, 120, 180, 0.8);
+        }
+
+        .node-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 24px;
+        }
+
+        .node-title {
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .node-subtitle {
+            color: #a0a0b0;
+            font-size: 12px;
+        }
+
+        /* Special Agent Node - Larger and Centered */
+        .agent-node {
+            min-width: 240px;
+            border: 3px solid rgba(138, 99, 210, 0.8);
+            background: linear-gradient(135deg, rgba(60, 40, 90, 0.95) 0%, rgba(40, 40, 60, 0.95) 100%);
+            box-shadow: 0 0 40px rgba(138, 99, 210, 0.4);
+        }
+
+        .agent-node .node-icon {
+            width: 64px;
+            height: 64px;
+            font-size: 32px;
+        }
+
+        .agent-node .node-title {
+            font-size: 18px;
+        }
+
+        /* Specific Node Colors */
+        .trigger-node { border-color: rgba(255, 107, 107, 0.6); }
+        .trigger-node .node-icon { background: rgba(255, 107, 107, 0.2); color: #ff6b6b; }
+
+        .ai-node { border-color: rgba(138, 99, 210, 0.6); }
+        .ai-node .node-icon { background: rgba(138, 99, 210, 0.2); color: #8a63d2; }
+
+        .memory-node { border-color: rgba(255, 159, 64, 0.6); }
+        .memory-node .node-icon { background: rgba(255, 159, 64, 0.2); color: #ff9f40; }
+
+        .tool-node { border-color: rgba(52, 168, 83, 0.6); }
+        .tool-node .node-icon { background: rgba(52, 168, 83, 0.2); color: #34a853; }
+
+        .decision-node { border-color: rgba(255, 193, 7, 0.6); }
+        .decision-node .node-icon { background: rgba(255, 193, 7, 0.2); color: #ffc107; }
+
+        .slack-node { border-color: rgba(232, 59, 135, 0.6); }
+        .slack-node .node-icon { background: rgba(232, 59, 135, 0.2); color: #e83b87; }
+
+        /* Connection Lines */
+        .connection-line {
+            position: absolute;
+            stroke: rgba(120, 120, 160, 0.4);
+            stroke-width: 2;
+            fill: none;
+            pointer-events: none;
+        }
+
+        .connection-arrow {
+            fill: rgba(120, 120, 160, 0.4);
+        }
+
+        .connection-tool {
+            stroke: rgba(138, 99, 210, 0.6);
+            stroke-width: 2;
+            stroke-dasharray: 5 5;
+        }
+
+        .connection-arrow-tool {
+            fill: rgba(138, 99, 210, 0.6);
+        }
+
+        .connection-active {
+            stroke: rgba(138, 99, 210, 0.8);
+            stroke-width: 3;
+            animation: flow 2s linear infinite;
+        }
+
+        @keyframes flow {
+            0% { stroke-dashoffset: 20; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+        /* Branch Labels */
+        .branch-label {
+            position: absolute;
+            color: #a0a0b0;
+            font-size: 11px;
+            font-weight: 500;
+            background: rgba(30, 30, 45, 0.9);
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(100, 100, 120, 0.3);
+        }
+
+        /* Tool Connection Label */
+        .tool-label {
+            position: absolute;
+            color: #8a63d2;
+            font-size: 10px;
+            font-weight: 600;
+            background: rgba(138, 99, 210, 0.1);
+            padding: 3px 8px;
+            border-radius: 3px;
+            border: 1px solid rgba(138, 99, 210, 0.3);
+        }
+
+        /* Legend */
+        .legend {
+            position: absolute;
+            bottom: 60px;
+            left: 40px;
+            background: rgba(30, 30, 45, 0.95);
+            border: 1px solid rgba(100, 100, 120, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        .legend-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .legend-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        /* Info Box */
+        .info-box {
+            position: absolute;
+            top: 100px;
+            right: 40px;
+            background: rgba(30, 30, 45, 0.95);
+            border: 1px solid rgba(100, 100, 120, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            max-width: 340px;
+            color: #e0e0e0;
+        }
+
+        .info-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+
+        .info-text {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #b0b0c0;
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: rgba(138, 99, 210, 0.2);
+            color: #8a63d2;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 10px;
+            margin-right: 5px;
+        }
+
+        /* Agent Description Box */
+        .agent-description {
+            position: absolute;
+            top: 420px;
+            left: 680px;
+            background: rgba(60, 40, 90, 0.2);
+            border: 1px solid rgba(138, 99, 210, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            width: 280px;
+            color: #b0b0c0;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="workflow-container">
+        <h1 class="workflow-title">🤖 Agentic Blog Automation</h1>
+        <p class="workflow-subtitle">AI Agent autonomously manages blog lifecycle with intelligent tool usage</p>
+
+        <!-- SVG for Connection Lines -->
+        <svg width="100%" height="1100" style="position: absolute; top: 0; left: 0; pointer-events: none;">
+            <!-- Trigger to Agent -->
+            <path d="M 230 320 L 720 320" class="connection-line connection-active" stroke-dasharray="10 5"/>
+            <polygon points="720,320 710,315 710,325" class="connection-arrow"/>
+
+            <!-- Agent to Router -->
+            <path d="M 960 320 L 1150 320" class="connection-line"/>
+            <polygon points="1150,320 1140,315 1140,325" class="connection-arrow"/>
+
+            <!-- Router to Published -->
+            <path d="M 1250 280 L 1250 200 L 1400 200" class="connection-line"/>
+            <polygon points="1400,200 1390,195 1390,205" class="connection-arrow"/>
+
+            <!-- Router to Updated -->
+            <path d="M 1250 360 L 1250 440 L 1400 440" class="connection-line"/>
+            <polygon points="1400,440 1390,435 1390,445" class="connection-arrow"/>
+
+            <!-- Tool connections (dashed) - OpenAI Model -->
+            <path d="M 680 620 L 800 420" class="connection-line connection-tool"/>
+            <polygon points="800,420 795,430 805,425" class="connection-arrow-tool"/>
+
+            <!-- Tool connections - Memory -->
+            <path d="M 840 620 L 840 420" class="connection-line connection-tool"/>
+            <polygon points="840,420 835,430 845,430" class="connection-arrow-tool"/>
+
+            <!-- Tool connections - Google Sheets -->
+            <path d="M 1000 620 L 880 420" class="connection-line connection-tool"/>
+            <polygon points="880,420 885,430 875,425" class="connection-arrow-tool"/>
+
+            <!-- Tool connections - WordPress -->
+            <path d="M 1160 620 L 920 420" class="connection-line connection-tool"/>
+            <polygon points="920,420 925,430 915,425" class="connection-arrow-tool"/>
+        </svg>
+
+        <!-- Workflow Nodes -->
+        
+        <!-- Trigger -->
+        <div class="node trigger-node" style="left: 50px; top: 280px;">
+            <div class="node-icon">⚡</div>
+            <div class="node-title">Trigger</div>
+            <div class="node-subtitle">Manual/Schedule</div>
+        </div>
+
+        <!-- AI Agent - Central Node -->
+        <div class="node agent-node ai-node" style="left: 720px; top: 260px;">
+            <div class="node-icon">🤖</div>
+            <div class="node-title">AI Blog Agent</div>
+            <div class="node-subtitle">Autonomous Decision Making</div>
+        </div>
+
+        <!-- Agent Description Box -->
+        <div class="agent-description">
+            <strong style="color: #8a63d2;">Agent Capabilities:</strong><br>
+            • Reads schedule from Google Sheets<br>
+            • Generates outlines, drafts, polish<br>
+            • Publishes to WordPress<br>
+            • Updates status & logs actions<br>
+            • Makes autonomous decisions
+        </div>
+
+        <!-- Tool Labels -->
+        <div class="tool-label" style="left: 720px; top: 580px;">AI Tools</div>
+
+        <!-- Tools Row -->
+        <div class="node ai-node" style="left: 580px; top: 620px;">
+            <div class="node-icon">🧠</div>
+            <div class="node-title">OpenAI Model</div>
+            <div class="node-subtitle">GPT-4</div>
+        </div>
+
+        <div class="node memory-node" style="left: 780px; top: 620px;">
+            <div class="node-icon">💾</div>
+            <div class="node-title">Memory</div>
+            <div class="node-subtitle">Window Buffer</div>
+        </div>
+
+        <div class="node tool-node" style="left: 980px; top: 620px;">
+            <div class="node-icon">📊</div>
+            <div class="node-title">Google Sheets</div>
+            <div class="node-subtitle">Read/Write Tool</div>
+        </div>
+
+        <div class="node tool-node" style="left: 1180px; top: 620px;">
+            <div class="node-icon">📰</div>
+            <div class="node-title">WordPress</div>
+            <div class="node-subtitle">Publish Tool</div>
+        </div>
+
+        <!-- Router -->
+        <div class="node decision-node" style="left: 1150px; top: 280px;">
+            <div class="node-icon">🔀</div>
+            <div class="node-title">Was Published?</div>
+            <div class="node-subtitle">Route by action</div>
+        </div>
+
+        <!-- Branch Labels -->
+        <div class="branch-label" style="left: 1290px; top: 170px;">Published</div>
+        <div class="branch-label" style="left: 1290px; top: 410px;">Updated</div>
+
+        <!-- Slack Notifications -->
+        <div class="node slack-node" style="left: 1400px; top: 160px;">
+            <div class="node-icon">💬</div>
+            <div class="node-title">Notify: Published</div>
+            <div class="node-subtitle">Slack alert</div>
+        </div>
+
+        <div class="node slack-node" style="left: 1400px; top: 400px;">
+            <div class="node-icon">✍️</div>
+            <div class="node-title">Notify: Updated</div>
+            <div class="node-subtitle">Slack alert</div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-title">Node Types</div>
+            <div class="legend-item">
+                <div class="legend-icon" style="background: rgba(255, 107, 107, 0.3);"></div>
+                <span>Trigger</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon" style="background: rgba(138, 99, 210, 0.3);"></div>
+                <span>AI Agent/Model</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon" style="background: rgba(255, 159, 64, 0.3);"></div>
+                <span>Memory</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon" style="background: rgba(52, 168, 83, 0.3);"></div>
+                <span>Tools</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon" style="background: rgba(255, 193, 7, 0.3);"></div>
+                <span>Logic/Router</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon" style="background: rgba(232, 59, 135, 0.3);"></div>
+                <span>Notifications</span>
+            </div>
+        </div>
+
+        <!-- Info Box -->
+        <div class="info-box">
+            <div class="info-title">🚀 Agentic Architecture</div>
+            <div class="info-text">
+                Unlike traditional workflows, this uses an <strong>AI Agent</strong> that:
+                <br><br>
+                ✨ <strong>Thinks autonomously</strong> - Decides which action to take based on the schedule
+                <br><br>
+                🛠️ <strong>Uses tools strategically</strong> - Calls Google Sheets to read/write, WordPress to publish
+                <br><br>
+                🔄 <strong>Manages state</strong> - Tracks blog post lifecycle from outline → draft → polish → publish
+                <br><br>
+                📝 <strong>Self-documenting</strong> - Logs all actions to a separate sheet
+                <br><br>
+                The agent operates with full autonomy within its defined process!
+            </div>
+            <span class="info-badge">AUTONOMOUS</span>
+            <span class="info-badge">TOOL-USING</span>
+            <span class="info-badge">SELF-MANAGING</span>
+        </div>
+
+        <!-- Workflow Stages Box -->
+        <div style="position: absolute; bottom: 60px; right: 40px; background: rgba(30, 30, 45, 0.95); border: 1px solid rgba(100, 100, 120, 0.3); border-radius: 8px; padding: 20px; max-width: 300px;">
+            <div style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: #fff;">📋 Blog Lifecycle Stages</div>
+            <div style="font-size: 11px; line-height: 1.8; color: #b0b0c0;">
+                <strong style="color: #8a63d2;">1. Outline</strong> → Agent generates sections<br>
+                <strong style="color: #8a63d2;">2. Draft</strong> → Agent writes full content<br>
+                <strong style="color: #8a63d2;">3. Polish</strong> → Agent refines & optimizes<br>
+                <strong style="color: #8a63d2;">4. Publish</strong> → Agent posts to WordPress<br>
+                <br>
+                <em>All managed automatically based on Google Sheets schedule!</em>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add hover effects
+        document.querySelectorAll('.node').forEach(node => {
+            node.addEventListener('mouseenter', function() {
+                this.style.borderColor = 'rgba(138, 99, 210, 1)';
+            });
+            
+            node.addEventListener('mouseleave', function() {
+                this.style.borderColor = '';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghost Communicator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">👻</span>
+                <span>Ghost Communicator</span>
+            </div>
+            <div class="header-status">
+                <span id="server-status" class="server-status disconnected">● Disconnected</span>
+            </div>
+            <div class="header-controls">
+                <button class="btn btn-secondary" id="btn-pause" disabled>⏸️ Pause</button>
+                <button class="btn btn-primary" id="btn-start">▶️ Start</button>
+                <button class="btn btn-danger" id="btn-stop" disabled>⏹️ Stop</button>
+            </div>
+        </header>
+
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <div class="section">
+                <div class="section-title">Participants</div>
+                <div class="participant-list" id="participant-list">
+                    <!-- Populated by JavaScript -->
+                </div>
+                <button class="btn btn-secondary btn-small" id="btn-add-participant" style="margin-top: 10px; width: 100%;">+ Add Participant</button>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Quick Add</div>
+                <div class="quick-add-grid">
+                    <button class="quick-add-btn" data-platform="copilot" data-type="browser">
+                        <span class="avatar-mini copilot">C</span>
+                        <span>Copilot</span>
+                    </button>
+                    <button class="quick-add-btn" data-platform="gemini" data-type="browser">
+                        <span class="avatar-mini gemini">G</span>
+                        <span>Gemini</span>
+                    </button>
+                    <button class="quick-add-btn" data-platform="claude" data-type="browser">
+                        <span class="avatar-mini claude">Cl</span>
+                        <span>Claude</span>
+                    </button>
+                    <button class="quick-add-btn" data-platform="chatgpt" data-type="browser">
+                        <span class="avatar-mini chatgpt">GP</span>
+                        <span>ChatGPT</span>
+                    </button>
+                    <button class="quick-add-btn" data-platform="zeph" data-type="openwebui">
+                        <span class="avatar-mini zeph">Z</span>
+                        <span>Zeph</span>
+                    </button>
+                    <button class="quick-add-btn" data-platform="openrouter" data-type="api">
+                        <span class="avatar-mini openrouter">O</span>
+                        <span>OpenRouter</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Saved Conversations</div>
+                <div class="conversation-list" id="conversation-list">
+                    <div class="conversation-item empty">
+                        <div class="conversation-meta">No saved conversations</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-area">
+            <div class="messages-container" id="messages-container">
+                <div class="welcome-message">
+                    <h2>Welcome to Ghost Communicator</h2>
+                    <p>Orchestrate conversations between multiple AI assistants.</p>
+                    <ol>
+                        <li>Add participants using the sidebar</li>
+                        <li>Click "Start" to initialize platforms</li>
+                        <li>Enter a topic or prompt to begin</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <div class="input-header">
+                        <span class="input-label" id="input-label">Enter your message</span>
+                        <div class="pass-to-buttons" id="pass-to-buttons">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                    <textarea class="input-box" id="message-input" placeholder="Type your message or topic..."></textarea>
+                    <div class="input-actions">
+                        <span class="char-count" id="char-count">0 / 4000</span>
+                        <div class="input-buttons">
+                            <select id="target-select" class="target-select">
+                                <option value="">Send to all</option>
+                            </select>
+                            <button class="btn btn-primary" id="btn-send">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Panel -->
+        <aside class="right-panel">
+            <div class="section">
+                <div class="section-title">Conversation Settings</div>
+
+                <div class="config-group">
+                    <label class="config-label">Routing Mode</label>
+                    <select class="config-select" id="routing-mode">
+                        <option value="smart">Smart (AI-controlled)</option>
+                        <option value="manual">Manual (You choose)</option>
+                        <option value="roundrobin">Round Robin</option>
+                    </select>
+                </div>
+
+                <div class="config-group">
+                    <label class="config-label">Max Rounds</label>
+                    <input type="number" class="config-input" id="max-rounds" value="10" min="1" max="100">
+                </div>
+
+                <div class="config-group">
+                    <label class="config-label">Response Timeout (seconds)</label>
+                    <input type="number" class="config-input" id="timeout" value="90" min="10" max="300">
+                </div>
+
+                <div class="config-group">
+                    <label class="config-checkbox">
+                        <input type="checkbox" id="auto-continue" checked>
+                        <span>Auto-continue conversation</span>
+                    </label>
+                    <label class="config-checkbox">
+                        <input type="checkbox" id="show-routing" checked>
+                        <span>Show routing indicators</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">API Keys</div>
+                <div class="config-group">
+                    <label class="config-label">OpenRouter API Key</label>
+                    <input type="password" class="config-input" id="openrouter-key" placeholder="sk-or-...">
+                </div>
+                <div class="config-group">
+                    <label class="config-label">OpenRouter Model</label>
+                    <select class="config-select" id="openrouter-model">
+                        <option value="meta-llama/llama-3.1-405b-instruct">Llama 3.1 405B</option>
+                        <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+                        <option value="openai/gpt-4o">GPT-4o</option>
+                        <option value="google/gemini-pro-1.5">Gemini Pro 1.5</option>
+                        <option value="mistralai/mixtral-8x22b-instruct">Mixtral 8x22B</option>
+                    </select>
+                </div>
+                <div class="config-group">
+                    <label class="config-label">Anthropic API Key (Claude)</label>
+                    <input type="password" class="config-input" id="anthropic-key" placeholder="sk-ant-...">
+                </div>
+                <div class="config-group">
+                    <label class="config-label">OpenAI API Key (ChatGPT)</label>
+                    <input type="password" class="config-input" id="openai-key" placeholder="sk-...">
+                </div>
+                <div class="config-group">
+                    <label class="config-label">NVIDIA API Key</label>
+                    <input type="password" class="config-input" id="nvidia-key" placeholder="nvapi-...">
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Stats</div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">Messages</div>
+                        <div class="stat-value" id="stat-messages">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Rounds <button class="stat-reset-btn" id="btn-reset-rounds" title="Reset round count">↺</button></div>
+                        <div class="stat-value" id="stat-rounds">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Duration</div>
+                        <div class="stat-value" id="stat-duration">0s</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Active</div>
+                        <div class="stat-value" id="stat-active">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <button class="btn btn-secondary" id="btn-export" style="width: 100%; margin-bottom: 8px;">📥 Export Conversation</button>
+                <button class="btn btn-secondary" id="btn-reset" style="width: 100%; margin-bottom: 8px;">🔄 Reset Conversation</button>
+                <button class="btn btn-secondary" id="btn-shutdown" style="width: 100%;">🛑 Shutdown Browsers</button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Add Participant Modal -->
+    <div class="modal" id="add-participant-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Participant</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="config-group">
+                    <label class="config-label">Platform</label>
+                    <select class="config-select" id="modal-platform">
+                        <optgroup label="Browser-based (Free - Web UI Automation)">
+                            <option value="copilot">Microsoft Copilot</option>
+                            <option value="gemini">Google Gemini</option>
+                            <option value="grok">Grok (X.ai)</option>
+                            <option value="claude">Claude (claude.ai)</option>
+                            <option value="chatgpt">ChatGPT (chatgpt.com)</option>
+                        </optgroup>
+                        <optgroup label="Open WebUI Instances">
+                            <option value="zeph">Zeph (NVIDIA)</option>
+                            <option value="wifey">Wifey</option>
+                            <option value="karios">Karios</option>
+                        </optgroup>
+                        <optgroup label="API-based (Requires API Keys)">
+                            <option value="openrouter">OpenRouter</option>
+                            <option value="claude-api">Claude API (Anthropic)</option>
+                            <option value="chatgpt-api">ChatGPT API (OpenAI)</option>
+                            <option value="nvidia">NVIDIA NIM</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="config-group" id="custom-label-group" style="display: none;">
+                    <label class="config-label">Custom Name (optional)</label>
+                    <input type="text" class="config-input" id="modal-custom-label" placeholder="e.g., philosopher, critic">
+                    <small style="color: #888;">Creates a unique instance with its own memory</small>
+                </div>
+                <div class="config-group" id="personality-group" style="display: none;">
+                    <label class="config-label">Personality / System Prompt</label>
+                    <textarea class="config-input" id="modal-personality" rows="3" placeholder="You are a thoughtful philosopher who..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modal-cancel">Cancel</button>
+                <button class="btn btn-primary" id="modal-add">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

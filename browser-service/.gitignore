@@ -1,0 +1,6 @@
+node_modules/
+browser-data/
+profiles/
+sessions.json
+*.log
+.env

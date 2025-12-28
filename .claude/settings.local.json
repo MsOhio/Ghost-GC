@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm start)",
+      "Bash(node test.js:*)",
+      "Bash(taskkill:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(cmd /c \"taskkill /F /PID 86592\")",
+      "Bash(node:*)",
+      "Bash(cmd /c \"taskkill /F /PID 125308\")",
+      "Bash(powershell -Command:*)",
+      "Bash(tasklist:*)",
+      "Bash(cmd /c \"taskkill /F /PID 30732\")",
+      "Bash(cat:*)",
+      "Bash(cmd /c \"netstat -ano | findstr :4000\")",
+      "Bash(cmd /c \"taskkill /F /PID 158864\")",
+      "Bash(timeout:*)",
+      "Bash(cmd /c \"taskkill /F /PID 158864 /T\")",
+      "Bash(cmd /c \"tasklist | findstr 158864\")",
+      "Bash(cmd /c \"taskkill /F /PID 18004 /T && taskkill /F /PID 158864 /T\")",
+      "Bash(cmd /c \"wmic process where processid=158864 get name,commandline\")"
+    ]
+  }
+}
